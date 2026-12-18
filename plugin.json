@@ -1,0 +1,179 @@
+{
+  "name": "事故排放应急情景",
+  "version": "1.1.1",
+  "api_version": "1.1",
+  "entry": "plugin.py:AccidentSpill",
+  "author": "金金金金周",
+  "contact": "jinjinjinjinzhou@foxmail.com",
+  "license": "见 LICENSE.md（免费使用与转发，含商业项目使用）",
+  "direction": "wq",
+  "tags": [
+    "事故排放",
+    "突发水污染",
+    "应急",
+    "一级衰减",
+    "控制断面",
+    "双阈值",
+    "多污染物"
+  ],
+  "description": "接口1.1输运阶段插件：在指定河段桩号按设定时段投放事故污染物（最多3种自带变量，各自源强/衰减/预警与超标阈值），一级衰减；输出事故河段末端及最多3个控制断面的浓度过程线、峰值浓度、峰值时刻、预警/超标首次到达与历时、超标倍数、超标河长与最大超标距离、断面累计通过质量与峰值通量；支持插件中心多组参数对比。只算浓度场，不改变水流。",
+  "permissions": [
+    "read_state",
+    "own_variables"
+  ],
+  "variables": [
+    {
+      "name": "事故污染物",
+      "unit": "mg/L",
+      "init": 0,
+      "inflow": 0,
+      "E": 0
+    },
+    {
+      "name": "事故污染物2",
+      "unit": "mg/L",
+      "init": 0,
+      "inflow": 0,
+      "E": 0
+    },
+    {
+      "name": "事故污染物3",
+      "unit": "mg/L",
+      "init": 0,
+      "inflow": 0,
+      "E": 0
+    }
+  ],
+  "config_schema": {
+    "reach_no": {
+      "type": "float",
+      "default": 1,
+      "desc": "事故河段序号（按流场河段顺序，从1起；0无效）"
+    },
+    "chainage_m": {
+      "type": "float",
+      "default": 0,
+      "desc": "事故排放点桩号 m（自河段起点，0~河长）"
+    },
+    "q_acc": {
+      "type": "float",
+      "default": 0.5,
+      "desc": "事故废水排放流量 m³/s"
+    },
+    "c_acc": {
+      "type": "float",
+      "default": 100,
+      "desc": "事故废水中特征污染物浓度 mg/L"
+    },
+    "t_start_h": {
+      "type": "float",
+      "default": 0,
+      "desc": "事故发生时刻 h（自流场0时刻起）"
+    },
+    "duration_h": {
+      "type": "float",
+      "default": 0.5,
+      "desc": "事故废水排放持续时间 h"
+    },
+    "k_decay_d": {
+      "type": "float",
+      "default": 0,
+      "desc": "一级衰减系数 1/d（0=不衰减，保守输运）"
+    },
+    "threshold_mg_l": {
+      "type": "float",
+      "default": 0,
+      "desc": "超标判定阈值 mg/L（填适用限值；0=不判定超标历时）"
+    },
+    "sec1_reach_no": {
+      "type": "float",
+      "default": 0,
+      "desc": "控制断面1所在河段序号（0=不启用）"
+    },
+    "sec1_chainage_m": {
+      "type": "float",
+      "default": 0,
+      "desc": "控制断面1桩号 m"
+    },
+    "sec2_reach_no": {
+      "type": "float",
+      "default": 0,
+      "desc": "控制断面2所在河段序号（0=不启用）"
+    },
+    "sec2_chainage_m": {
+      "type": "float",
+      "default": 0,
+      "desc": "控制断面2桩号 m"
+    },
+    "sec3_reach_no": {
+      "type": "float",
+      "default": 0,
+      "desc": "控制断面3所在河段序号（0=不启用）"
+    },
+    "sec3_chainage_m": {
+      "type": "float",
+      "default": 0,
+      "desc": "控制断面3桩号 m"
+    },
+    "warn_threshold_mg_l": {
+      "type": "float",
+      "default": 0,
+      "desc": "预警阈值 mg/L（0=不判定预警；不得高于超标阈值）"
+    },
+    "n_pollutants": {
+      "type": "float",
+      "default": 1,
+      "desc": "污染物种类数（1~3；第1种用上面的流量/浓度/衰减/阈值）"
+    },
+    "q_acc2": {
+      "type": "float",
+      "default": 0.5,
+      "desc": "第2种污染物事故废水流量 m³/s（仅污染物种类数≥2时生效）"
+    },
+    "c_acc2": {
+      "type": "float",
+      "default": 100,
+      "desc": "第2种污染物事故废水浓度 mg/L（仅污染物种类数≥2时生效）"
+    },
+    "k_decay_d2": {
+      "type": "float",
+      "default": 0,
+      "desc": "第2种污染物一级衰减系数 1/d（0=不衰减）"
+    },
+    "warn_threshold_mg_l2": {
+      "type": "float",
+      "default": 0,
+      "desc": "第2种污染物预警阈值 mg/L（0=不判定预警）"
+    },
+    "threshold_mg_l2": {
+      "type": "float",
+      "default": 0,
+      "desc": "第2种污染物超标阈值 mg/L（0=不判定超标）"
+    },
+    "q_acc3": {
+      "type": "float",
+      "default": 0.5,
+      "desc": "第3种污染物事故废水流量 m³/s（仅污染物种类数=3时生效）"
+    },
+    "c_acc3": {
+      "type": "float",
+      "default": 100,
+      "desc": "第3种污染物事故废水浓度 mg/L（仅污染物种类数=3时生效）"
+    },
+    "k_decay_d3": {
+      "type": "float",
+      "default": 0,
+      "desc": "第3种污染物一级衰减系数 1/d（0=不衰减）"
+    },
+    "warn_threshold_mg_l3": {
+      "type": "float",
+      "default": 0,
+      "desc": "第3种污染物预警阈值 mg/L（0=不判定预警）"
+    },
+    "threshold_mg_l3": {
+      "type": "float",
+      "default": 0,
+      "desc": "第3种污染物超标阈值 mg/L（0=不判定超标）"
+    }
+  }
+}
