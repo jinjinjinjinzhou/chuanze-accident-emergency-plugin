@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""川泽步进插件（接口 1.1）：事故排放 / 突发水污染应急情景（v2.0.0）。
+"""川泽步进插件（接口 1.1）：事故排放 / 突发水污染应急情景（v2.0.1）。
 
 作者：金金金金周　｜　反馈：jinjinjinjinzhou@foxmail.com　｜　许可：见随包 LICENSE.md
 
@@ -33,7 +33,7 @@ import math
 
 from devkit import Plugin, chart_profile, chart_series
 
-VERSION = '2.0.0'
+VERSION = '2.0.1'
 VAR_NAMES = ('事故污染物', '事故污染物2', '事故污染物3')
 SEC_PER_DAY = 86400.0
 MAX_RATE = 1000.0           # 公开契约 RATE_LIMIT：单个 rate 绝对值上限（单位/秒）
